@@ -137,8 +137,8 @@ export default function RaceDayHeader({
             </TooltipTrigger>
             <TooltipContent>Refresh</TooltipContent>
           </Tooltip>
-          <div className="tv-secondary-controls flex items-center gap-2">
           <AudioToggle enabled={audioOn} onToggle={onToggleAudio} settings={announcementSettings} onSettingChange={onAnnouncementSettingChange} />
+          <div className="tv-secondary-controls flex items-center gap-2">
           <ThemeToggle />
           </div>
           <Tooltip>

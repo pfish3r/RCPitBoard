@@ -9,12 +9,12 @@ const UA =
 const pageCache = new Map();
 const CACHE_TTL_MS = 4000;
 
-export async function fetchPage(url) {
+export async function fetchPage(url, timeoutMs = 12000) {
   const hit = pageCache.get(url);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.html;
   const res = await fetch(url, {
     headers: { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml" },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(timeoutMs),
     redirect: "error",
   });
   if (!res.ok) throw new Error(`Track timing feed responded ${res.status}`);

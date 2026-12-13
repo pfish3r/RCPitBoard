@@ -19,10 +19,10 @@ export default function AnnouncementSettings({ enabled, settings, onChange }) {
         </TooltipTrigger>
         <TooltipContent>Announcement settings</TooltipContent>
       </Tooltip>
-      <PopoverContent align="end" aria-labelledby={`${id}-title`} className="w-72 max-w-[calc(100vw-2rem)] border-rd-border bg-rd-panel font-body text-rd-text">
+      <PopoverContent align="end" aria-labelledby={`${id}-title`} className="w-80 max-h-[min(85dvh,var(--radix-popover-content-available-height))] overflow-y-auto max-w-[calc(100vw-2rem)] border-rd-border bg-rd-panel font-body text-rd-text">
         <h3 id={`${id}-title`} className="font-display text-lg uppercase tracking-wide text-rd-bright">Announcements</h3>
         <p className="mt-1 text-xs text-rd-muted">
-          {enabled ? "Choose which announcements play." : "Audio is muted. Use the speaker to turn it on."}
+          {enabled ? "Race updates play at random intervals of 18 to 32 seconds when new timing is available." : "Audio is muted. Use the speaker to turn it on."}
         </p>
         <div className="mt-3 divide-y divide-rd-bordersoft">
           {ANNOUNCEMENT_OPTIONS.map(({ key, label }) => (

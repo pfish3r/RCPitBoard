@@ -37,6 +37,14 @@ Run Git operations as the checkout owner. If sudo reports a Git ownership warnin
 
 Use **Pause board** in `/admin` during a break. This freezes the shared race data and countdowns on every screen and mutes announcements. Screens pick up the change within a few seconds. **Resume board** fetches fresh timing data and continues the countdowns. Pause status and the frozen display survive a container restart. This controls the pit board only; LiveRC continues recording races.
 
+### Race commentary
+
+Click or tap the board once to allow browser speech, including in TV mode. The speaker mutes the board. Its dropdown lets you select individual calls on each device. For a club PA, enable sound on one screen and mute the others.
+
+With fresh timing data the board varies its calls every 18 to 32 seconds. It reports the leader's projected laps and finish time, new fastest laps across the whole field, and unusually quick or slow laps by the top three. A quick lap is at least 2% below the driver's recent median and a slow lap is at least 7% above it. This uses the last two to five distinct laps observed through polling, so a lap between refreshes can be missed.
+
+The board announces the top three and the fastest lap when a heat it followed ends. If timing moves straight to the next heat it waits for the published result. Overall qualifying places require a LiveRC Qual Points table matching the class, driver and round result. They can follow the podium separately for up to 90 seconds. Missing scores and estimated positions are never read as confirmed standings.
+
 ```bash
 sudo docker compose ps
 sudo docker compose logs --tail=100 app

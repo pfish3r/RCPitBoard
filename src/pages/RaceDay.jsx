@@ -91,7 +91,8 @@ export default function RaceDay() {
   );
 
   const { enabled: audioOn, toggle: toggleAudio, settings: announcementSettings, changeSetting } = useAudioAnnouncements({
-    current: snapshot?.current,
+    snapshot,
+    now,
     timeline: activeTimeline,
     paused: paused || !health.estimatesAvailable,
   });

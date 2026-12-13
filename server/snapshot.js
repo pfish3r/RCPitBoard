@@ -15,6 +15,7 @@ import {
   roundRank,
   rankEstimatedPositions,
 } from "./liverc.js";
+import { latestFinish, pointsId } from "./heat-results.js";
 
 const MAX_ROUNDS = 8;
 const DEFAULT_SCROLL_SPEED = 16;
@@ -124,6 +125,7 @@ export default async function (saved) {
             length: race.length,
             lengthSeconds: parseClockSeconds(race.length),
             status: race.status,
+            resultsId: race.resultsId,
             completedLabel: done ? done.completedLabel : null,
             completedMinutes: done ? done.completedMinutes : null,
             drivers: race.drivers,
@@ -186,6 +188,8 @@ export default async function (saved) {
     const raceClass = currentRace ? currentRace.className : "";
     const epdForClass = epd && (sameClass(epd, liveClass) || sameClass(epd, raceClass)) ? rankEstimatedPositions(epd, activeRound?.label, live?.roundCode) : null;
 
+    // Published results can arrive after the timing feed moves on to staging.
+    const finish = await latestFinish(rounds, activeRound, sheetBase, pointsId(indexHtml), live).catch(() => null);
     return Response.json({
       fetchedAt: new Date().toISOString(),
       feed: { liveConnected: Boolean(live), liveReceivedAt: live?.receivedAt || null,
@@ -217,7 +221,8 @@ export default async function (saved) {
         onTrack: currentRace ? currentRace.drivers : [],
       },
       cadenceMinutes: medianCadenceMinutes(rounds),
-      live: liveRace,
+      live: liveRace ? { ...liveRace, roundId: feedHeat ? feedRound.id : null } : null,
+      finish,
       epd: epdForClass,
     });
   } catch (error) {
