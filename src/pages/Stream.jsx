@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import useRaceDaySnapshot from '@/hooks/useRaceDaySnapshot';
+import useAudioAnnouncements from '@/hooks/useAudioAnnouncements';
+import { useSearchParams } from 'react-router-dom';
 import { streamData } from '@/lib/stream';
 import { formatClock, formatCountdown } from '@/lib/raceday';
 import './stream.css';
@@ -33,7 +35,18 @@ function Field({ rows, fastest, paused }) {
 export default function Stream() {
   const { snapshot, now, health } = useRaceDaySnapshot();
   const live = snapshot?.live;
-  const { rows, status, clock, fastest, next, nextAt, nextSeconds } = streamData(snapshot, now, health);
+  const { rows, status, clock, fastest, next, nextAt, nextSeconds, timeline } = streamData(snapshot, now, health);
+  const [params] = useSearchParams();
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const change = event => setActive(event.detail.active);
+    window.addEventListener('obsSourceActiveChanged', change);
+    return () => window.removeEventListener('obsSourceActiveChanged', change);
+  }, []);
+  useAudioAnnouncements({
+    snapshot, now, timeline, stream: true,
+    paused: !active || !health.estimatesAvailable || params.get('audio') === '0',
+  });
   const key = [live?.roundCode, live?.raceIndex, live?.className, live?.heat].join('|');
   useEffect(() => {
     document.documentElement.classList.add('obs-source');

@@ -54,9 +54,27 @@ function observeLaps(race, rows, now) {
   }
 }
 
+// LiveRC's regular difference can refer to the next car ahead. Only use
+// differenceLeader or compare elapsed race times at the same lap count.
+export function spokenGap(row, leader) {
+  const raw = String(row.gapToLeader || '').trim().replace(/^\+\s*/, '');
+  const laps = raw.match(/^(\d+)\s*(?:l|laps?)$/i);
+  if (laps && Number(laps[1]) > 0) return Number(laps[1]) + (Number(laps[1]) === 1 ? ' lap down' : ' laps down');
+  let gap = seconds(raw.replace(/\s*(?:s|secs?|seconds?)$/i, ''));
+  if (!gap && Number(row.laps) === Number(leader.laps) && seconds(leader.elapsed)) {
+    gap = seconds(row.elapsed) - seconds(leader.elapsed);
+  }
+  if (!Number.isFinite(gap) || gap <= 0) return '';
+  if (gap < 0.01) return 'less than a hundredth behind';
+  const value = Number(gap.toFixed(2));
+  return value + (value === 1 ? ' second' : ' seconds') + ' behind the leader';
+}
+
 function update(race, rows, settings, now, random) {
   const leader = rows.find(row => row.pos === 1);
-  const leadKey = leader && [leader.name, leader.laps, leader.pace].join('|');
+  const chasing = [2, 3].map(pos => rows.find(row => row.pos === pos)).filter(Boolean);
+  const leadKey = leader && JSON.stringify([leader.name, leader.laps, leader.pace,
+    chasing.map(row => [row.pos, row.name, spokenGap(row, leader)])]);
   const best = fastest(rows);
   const lap = race.highlight;
   const options = [];
@@ -74,7 +92,13 @@ function update(race, rows, settings, now, random) {
     const name = prettyName(leader.name);
     const pace = prediction(leader.pace);
     const intro = alternate ? name + ' leads' : 'Out in front is ' + name;
-    return intro + (pace ? (alternate ? ', on pace for ' : ', with a predicted finish of ') + pace : '') + '.';
+    const lines = [intro + (pace ? (alternate ? ', on pace for ' : ', with a predicted finish of ') + pace : '') + '.'];
+    for (const row of chasing) {
+      const gap = spokenGap(row, leader);
+      const place = row.pos === 2 ? 'Second' : 'Third';
+      lines.push(place + ', ' + prettyName(row.name) + (gap ? ', ' + gap : '') + '.');
+    }
+    return lines.join(' ');
   }
   if (topic === 'fastest') {
     race.calledBest = best.time;

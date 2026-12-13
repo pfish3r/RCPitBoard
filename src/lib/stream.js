@@ -23,5 +23,5 @@ export function streamData(snapshot, now, health) {
   const rows = [...(live?.rows || [])].sort((a, b) => a.pos - b.pos);
   const fastest = rows.reduce((best, row) =>
     Number(row.laps) > 0 && Number(row.fastLap) > 0 && (!best || Number(row.fastLap) < Number(best.fastLap)) ? row : best, null);
-  return { rows, status, clock, fastest, next, nextAt, nextSeconds };
+  return { rows, status, clock, fastest, next, nextAt, nextSeconds, timeline };
 }

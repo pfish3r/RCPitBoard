@@ -41,13 +41,15 @@ Use **Pause board** in `/admin` during a break. This freezes the shared race dat
 
 Open **Admin > OBS streaming mode** and copy the Browser Source URL. Add a Browser Source above the camera in OBS and set its width and height to match the canvas, for example 1920 by 1080. Use a board address that the streaming PC can reach. The **OBS** button beside TV mode opens the same `/stream` page in a separate tab.
 
-The overlay fills the source with a transparent centre, the heat clock, positions, lap times, fastest driver and the next race estimate. Fields larger than ten rotate every ten seconds. The overlay stays silent so the stream can use the venue audio independently.
+The overlay fills the source with a transparent centre, the heat clock, positions, lap times, fastest driver and the next race estimate. Fields larger than ten rotate every ten seconds. Voice commentary plays by default. Enable **Control audio via OBS** in the Browser Source properties to set the volume or mute it in the mixer. If playback is blocked, use **Interact** and click the overlay once. For a permanently silent source use `/stream?audio=0` or untick voice before copying the URL.
+
+The overlay synthesises audio locally with [meSpeak](https://github.com/mikolalysenko/mespeak) 2.0.2 (GPL), using the English voice. The TV and regular board use the browser's voice. The speaker mute applies across tabs for the same board address in the same browser profile. OBS has its own browser profile and mixer.
 
 ### Race commentary
 
 Click or tap the board once to allow browser speech, including in TV mode. The speaker mutes the board. Its dropdown lets you select individual calls on each device. For a club PA, enable sound on one screen and mute the others.
 
-With fresh timing data the board varies its calls every 18 to 32 seconds. It reports the leader's projected laps and finish time, new fastest laps across the whole field, and unusually quick or slow laps by the top three. A quick lap is at least 2% below the driver's recent median and a slow lap is at least 7% above it. This uses the last two to five distinct laps observed through polling, so a lap between refreshes can be missed.
+With fresh timing data the board varies its calls every 18 to 32 seconds. The leader call includes projected laps and finish time, then second and third with each gap to the leader when available. It also reports new fastest laps across the whole field and unusually quick or slow laps by the top three. A quick lap is at least 2% below the driver's recent median and a slow lap is at least 7% above it. This uses the last two to five distinct laps observed through polling, so a lap between refreshes can be missed.
 
 The board announces the top three and the fastest lap when a heat it followed ends. If timing moves straight to the next heat it waits for the published result. Overall qualifying places require a LiveRC Qual Points table matching the class, driver and round result. They can follow the podium separately for up to 90 seconds. Missing scores and estimated positions are never read as confirmed standings.
 

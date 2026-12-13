@@ -236,6 +236,7 @@ export function buildLive({ race, clock, drivers }) {
         lapTime: parts[4] || "",
         fastLap: Number(parts[7]) > 0 && Number.isFinite(Number(parts[7])) ? Number(parts[7]).toFixed(3) : "",
         difference: parts[16] && parts[16] !== "0" ? parts[16] : "",
+        gapToLeader: parts[43]?.trim() || "",
         pace: parts[6] || "",
         elapsed: parts[5] || "",
       });

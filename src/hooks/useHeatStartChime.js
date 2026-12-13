@@ -8,7 +8,7 @@ function playChime() {
   if (!AudioCtx) return;
   context = context || new AudioCtx();
   if (context.state === "suspended") context.resume();
-  [660, 880, 1100].forEach((freq, i) => {
+  const tones = [660, 880, 1100].map((freq, i) => {
     const start = context.currentTime + i * 0.28;
     const osc = context.createOscillator();
     const gain = context.createGain();
@@ -20,7 +20,9 @@ function playChime() {
     osc.connect(gain).connect(context.destination);
     osc.start(start);
     osc.stop(start + 0.25);
+    return gain;
   });
+  return () => tones.forEach(gain => gain.disconnect());
 }
 
 /** Chimes when the live timing feed starts racing a new heat. */
@@ -46,6 +48,6 @@ export default function useHeatStartChime({ live, enabled }) {
     const before = previous.current;
     previous.current = { key, running };
     if (!before || !enabled || !running) return;
-    if (before.key !== key || !before.running) playChime();
+    if (before.key !== key || !before.running) return playChime();
   }, [live, enabled]);
 }
