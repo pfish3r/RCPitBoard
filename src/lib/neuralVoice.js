@@ -50,7 +50,8 @@ export async function loadNeuralVoice() {
       const {output} = await session.run({
         input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
         input_lengths: new ort.Tensor('int64', BigInt64Array.of(BigInt(ids.length)), [1]),
-        scales: new ort.Tensor('float32', Float32Array.of(0.5, 0.96, 0.333), [3]),
+        // Piper's middle scale controls duration, independently of pitch.
+        scales: new ort.Tensor('float32', Float32Array.of(0.5, 1.07, 0.333), [3]),
       });
       clips.push(output.data);
     }

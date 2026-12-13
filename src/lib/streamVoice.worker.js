@@ -33,6 +33,6 @@ self.onmessage = async ({ data }) => {
       }
     }
   }
-  const wav = meSpeak.speak(text, { rawdata: true, speed: 165, pitch: 46 });
+  const wav = meSpeak.speak(text, { rawdata: true, speed: 150, pitch: 46 });
   self.postMessage({wav, voice: 'basic'}, [wav]);
 };
