@@ -6,8 +6,8 @@ import { streamVoice } from '../src/lib/announcementAudio.js';
 test('neural speech expands RC classes and speaks each decimal digit in race times', () => {
   assert.equal(raceSpeech('RC, 2WD and 4wd. Last lap 17.023 seconds.'),
     'R C, 2 wheel drive and 4 wheel drive. Last lap 17 point 0 2 3 seconds.');
-  assert.equal(raceSpeech('Third, Chris, 1.26 seconds behind the leader.'),
-    'Third, Chris, 1 point 2 6 seconds behind the leader.');
+  assert.equal(raceSpeech('Chris is third, 1.26 seconds off the lead.'),
+    'Chris is third, 1 point 2 6 seconds off the lead.');
 });
 
 test('wave combines each phrase into a single mono clip and limits out-of-range samples', () => {

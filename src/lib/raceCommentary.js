@@ -65,9 +65,9 @@ export function spokenGap(row, leader) {
     gap = seconds(row.elapsed) - seconds(leader.elapsed);
   }
   if (!Number.isFinite(gap) || gap <= 0) return '';
-  if (gap < 0.01) return 'less than a hundredth behind';
+  if (gap < 0.01) return 'less than a hundredth off the lead';
   const value = Number(gap.toFixed(2));
-  return value + (value === 1 ? ' second' : ' seconds') + ' behind the leader';
+  return value + (value === 1 ? ' second' : ' seconds') + ' off the lead';
 }
 
 function update(race, rows, settings, now, random) {
@@ -95,8 +95,8 @@ function update(race, rows, settings, now, random) {
     const lines = [intro + (pace ? (alternate ? ', on pace for ' : ', with a predicted finish of ') + pace : '') + '.'];
     for (const row of chasing) {
       const gap = spokenGap(row, leader);
-      const place = row.pos === 2 ? 'Second' : 'Third';
-      lines.push(place + ', ' + prettyName(row.name) + (gap ? ', ' + gap : '') + '.');
+      const place = row.pos === 2 ? 'second' : 'third';
+      lines.push(prettyName(row.name) + ' is ' + place + (gap ? ', ' + gap : '') + '.');
     }
     return lines.join(' ');
   }

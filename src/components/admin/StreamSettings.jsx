@@ -25,7 +25,7 @@ export default function StreamSettings() {
       onState: setSample,
     });
     player.current.prime();
-    player.current.say("Will Fisher leads, on pace for 17 laps in 5 minutes and 2 seconds. Second, Paul Fisher, 1.26 seconds behind the leader. Third, Craig Jones, 3.42 seconds behind the leader.");
+    player.current.say("Will Fisher leads, on pace for 17 laps in 5 minutes and 2 seconds. Paul Fisher is second, 1.26 seconds off the lead. Craig Jones is third, 3.42 seconds off the lead.");
   }
   const copy = async () => {
     const field = document.getElementById("stream-url");
