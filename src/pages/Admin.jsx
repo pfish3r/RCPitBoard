@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Check, Pause, Play } from "lucide-react";
 import { api } from "@/api/client";
 import DisplaySettings from "@/components/admin/DisplaySettings";
+import StreamSettings from "@/components/admin/StreamSettings";
 import { DEFAULT_DISPLAY } from "@/lib/displayLayout";
 import RefreshRateField from "@/components/admin/RefreshRateField";
 import {
@@ -133,6 +134,7 @@ export default function Admin() {
           {pauseError && <p role="alert" className="mt-3 text-sm text-rd-live">{pauseError}</p>}
         </section>
 
+        <StreamSettings />
         {loading ? (
           <div className="mt-8 flex items-center gap-2 text-sm text-rd-muted">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading settings…

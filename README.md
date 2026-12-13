@@ -37,6 +37,12 @@ Run Git operations as the checkout owner. If sudo reports a Git ownership warnin
 
 Use **Pause board** in `/admin` during a break. This freezes the shared race data and countdowns on every screen and mutes announcements. Screens pick up the change within a few seconds. **Resume board** fetches fresh timing data and continues the countdowns. Pause status and the frozen display survive a container restart. This controls the pit board only; LiveRC continues recording races.
 
+### Streaming with OBS Studio
+
+Open **Admin > OBS streaming mode** and copy the Browser Source URL. Add a Browser Source above the camera in OBS and set its width and height to match the canvas, for example 1920 by 1080. Use a board address that the streaming PC can reach. The **OBS** button beside TV mode opens the same `/stream` page in a separate tab.
+
+The overlay fills the source with a transparent centre, the heat clock, positions, lap times, fastest driver and the next race estimate. Fields larger than ten rotate every ten seconds. The overlay stays silent so the stream can use the venue audio independently.
+
 ### Race commentary
 
 Click or tap the board once to allow browser speech, including in TV mode. The speaker mutes the board. Its dropdown lets you select individual calls on each device. For a club PA, enable sound on one screen and mute the others.

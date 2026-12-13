@@ -1,7 +1,7 @@
 import FeedStatus from "@/components/raceday/FeedStatus";
 import React from "react";
 import { Link } from "react-router-dom";
-import { Activity, Radio, RefreshCw, Settings2, Video, Monitor, Maximize, Minimize } from "lucide-react";
+import { Activity, Radio, RefreshCw, Settings2, Video, Monitor, Maximize, Minimize, Tv } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ThemeToggle from "@/components/raceday/ThemeToggle";
 import AudioToggle from "@/components/raceday/AudioToggle";
@@ -115,6 +115,9 @@ export default function RaceDayHeader({
 
         <div className="header-actions ml-auto flex items-center gap-2">
           {health && <FeedStatus health={health} compact />}
+          <Link to="/stream" target="_blank" rel="noopener" title="Open OBS stream overlay" aria-label="OBS streaming mode" className={`${iconButton} w-auto gap-2 border-rd-border px-3`}>
+            <Tv className="h-4 w-4" /><span className="text-xs">OBS</span>
+          </Link>
           <button type="button" onClick={onToggleTv} aria-pressed={tvMode} className={`${iconButton} w-auto gap-2 border-rd-border px-3`} title={tvMode ? "Exit TV mode" : "TV mode"}>
             <Monitor className="h-4 w-4" /><span className="text-xs">{tvMode ? "Exit TV" : "TV mode"}</span>
           </button>
