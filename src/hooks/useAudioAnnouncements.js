@@ -21,7 +21,7 @@ export default function useAudioAnnouncements({ snapshot, now, timeline, paused 
   const audio = useRef(null);
 
   useEffect(() => {
-    const voice = stream ? streamVoice() : browserVoice();
+    const voice = stream ? streamVoice({ basic: stream === 'basic' }) : browserVoice();
     const controls = connectAudio(voice, setEnabled);
     audio.current = controls;
     return () => {
@@ -29,6 +29,12 @@ export default function useAudioAnnouncements({ snapshot, now, timeline, paused 
       audio.current = null;
     };
   }, [stream]);
+
+  useEffect(() => {
+    if (!stream) return;
+    if (enabled && !paused) audio.current.prepare();
+    else audio.current.stop();
+  }, [stream, enabled, paused]);
 
   const toggle = useCallback(() => {
     if (audio.current?.toggle() && !paused) audio.current.say("Announcements on");

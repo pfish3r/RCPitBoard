@@ -1,3 +1,9 @@
+FROM node:24-bookworm-slim AS voice
+WORKDIR /app
+COPY shared/voiceAssets.js ./shared/
+COPY scripts/download-voice.mjs ./scripts/
+RUN node scripts/download-voice.mjs
+
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -9,6 +15,7 @@ FROM node:24-bookworm-slim
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/app/data
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=voice --chown=node:node /app/voice ./dist/voice
 COPY --from=build --chown=node:node /app/server ./server
 COPY --from=build --chown=node:node /app/shared ./shared
 COPY --from=build --chown=node:node /app/package.json ./package.json

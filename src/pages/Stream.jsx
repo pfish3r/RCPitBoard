@@ -44,7 +44,7 @@ export default function Stream() {
     return () => window.removeEventListener('obsSourceActiveChanged', change);
   }, []);
   useAudioAnnouncements({
-    snapshot, now, timeline, stream: true,
+    snapshot, now, timeline, stream: params.get('voice') === 'basic' ? 'basic' : 'neural',
     paused: !active || !health.estimatesAvailable || params.get('audio') === '0',
   });
   const key = [live?.roundCode, live?.raceIndex, live?.className, live?.heat].join('|');

@@ -43,7 +43,11 @@ Open **Admin > OBS streaming mode** and copy the Browser Source URL. Add a Brows
 
 The overlay fills the source with a transparent centre, the heat clock, positions, lap times, fastest driver and the next race estimate. Fields larger than ten rotate every ten seconds. Voice commentary plays by default. Enable **Control audio via OBS** in the Browser Source properties to set the volume or mute it in the mixer. If playback is blocked, use **Interact** and click the overlay once. For a permanently silent source use `/stream?audio=0` or untick voice before copying the URL.
 
-The overlay synthesises audio locally with [meSpeak](https://github.com/mikolalysenko/mespeak) 2.0.2 (GPL), using the English voice. The TV and regular board use the browser's voice. The speaker mute applies across tabs for the same board address in the same browser profile. OBS has its own browser profile and mixer.
+The default `/stream` URL uses Cori, a British English neural voice. In **Admin > OBS streaming mode**, choose **Play sample** to audition it. The URL selector also offers **Basic** (`/stream?voice=basic`) and **No commentary** (`/stream?audio=0`). Paste the selected URL into OBS. The TV and regular board keep their browser voice. The speaker mute applies across tabs for the same board address in the same browser profile. OBS has its own browser profile and mixer.
+
+Open the source before racing. The Docker build fetches and verifies about 89 MB of voice files from Hugging Face and jsDelivr, then serves them from the pit board. The hosted version streams these files on demand. Speech is generated on the streaming computer without an API key. Driver names and commentary stay local to speech processing. The browser can reuse cached assets. On a slow connection, early calls use the basic voice until the neural voice is ready. If the model fails to load, the basic voice continues until the source is refreshed.
+
+Voice credits: [Piper en_GB-cori-medium](https://huggingface.co/rhasspy/piper-voices/blob/787e2bde51f316fdd6727dbe37b765f37c766413/en/en_GB/cori/medium/MODEL_CARD), Cori Samuel, [NVIDIA Hi-Fi TTS](https://www.openslr.org/109/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [Piper phonemizer](https://www.npmjs.com/package/@diffusionstudio/piper-wasm), [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) and [meSpeak](https://github.com/mikolalysenko/mespeak) 2.0.2 (GPL) for basic speech.
 
 ### Race commentary
 

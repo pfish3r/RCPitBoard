@@ -77,14 +77,14 @@ test('OBS mute cancels playing audio, queued calls and late worker replies', () 
   const events = [];
   const worker = {postMessage:text => events.push(text), terminate:() => events.push('terminate')};
   const audio = { play:async () => events.push('play'), pause:() => events.push('pause'), removeAttribute:() => {} };
-  const voice = streamVoice(() => worker, audio);
+  const voice = streamVoice({makeWorker: () => worker, audio});
   voice.say('Leader');
   voice.say('Next');
   assert.equal(voice.busy, true);
-  worker.onmessage({data:new ArrayBuffer(8)});
+  worker.onmessage({data:{wav:new ArrayBuffer(8)}});
   voice.stop();
   audio.onended();
-  worker.onmessage({data:new ArrayBuffer(8)});
+  worker.onmessage({data:{wav:new ArrayBuffer(8)}});
   assert.equal(voice.busy, false);
-  assert.deepEqual(events, ['Leader','play','terminate','pause']);
+  assert.deepEqual(events, [{text:'Leader',basic:false,preview:false},'play','terminate','pause']);
 });
