@@ -21,7 +21,8 @@ export default function useRaceDaySnapshot() {
       if (id !== requestId.current) return;
       boardRevision.current = response.data.board?.revision;
       if (response.data?.error) throw new Error(response.data.error);
-      setSnapshot(previous => ({
+      // Never carry the previous meeting's drivers or countdown into a waiting board.
+      setSnapshot(previous => response.data.feed?.eventNotStarted ? response.data : ({
         ...response.data,
         live: response.data.live || previous?.live,
         feed: response.data.feed ? { ...response.data.feed,

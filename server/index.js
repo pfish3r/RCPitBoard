@@ -106,6 +106,12 @@ export async function createApp(options = {}) {
         if (!['GET', 'HEAD'].includes(req.method) && req.headers['x-rcpitboard'] !== '1') throw fail(403, 'Missing request header');
         // No CORS headers are emitted; cross-origin custom-header requests cannot pass preflight.
         if (req.method === 'GET' && path === '/api/health') return json(res, 200, { ok: true, version: '1.0.0' });
+        // Resolve at click time, even on paused screens or during timing outages.
+        if (req.method === 'GET' && (path === '/api/live' || path === '/api/results')) {
+          const location = path === '/api/live' ? settings.live_url : settings.results_url;
+          res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
+          return res.end();
+        }
         if (req.method === 'GET' && path === '/api/board') return json(res, 200, boardStatus());
         if (req.method === 'PUT' && path === '/api/board') {
           const data = await body(req);
@@ -152,7 +158,7 @@ export async function createApp(options = {}) {
             pending = task;
           }
           const data = await pending.promise;
-          if (!board.paused && board.revision !== revision) throw fail(409, 'Board status changed; refresh to get current race data');
+          if (!board.paused && (board.revision !== revision || JSON.stringify(settings) !== cacheKey)) throw fail(409, 'Board changed. Refresh to get current race data.');
           return json(res, 200, boardSnapshot(board.paused ? board.snapshot : data));
         }
         throw fail(404, 'API route not found');

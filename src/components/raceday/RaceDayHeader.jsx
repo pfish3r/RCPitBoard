@@ -13,8 +13,6 @@ export default function RaceDayHeader({
   track,
   event,
   current,
-  liveUrl,
-  resultsUrl,
   showLive,
   onToggleLive,
   audioOn,
@@ -84,7 +82,7 @@ export default function RaceDayHeader({
             <Tooltip>
               <TooltipTrigger asChild>
                 <a
-                  href={liveUrl}
+                  href="/api/live"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Video"
@@ -99,7 +97,7 @@ export default function RaceDayHeader({
             <Tooltip>
               <TooltipTrigger asChild>
                 <a
-                  href={resultsUrl}
+                  href="/api/results"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Results"

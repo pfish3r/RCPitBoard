@@ -9,18 +9,74 @@ const UA =
 const pageCache = new Map();
 const CACHE_TTL_MS = 4000;
 
-export async function fetchPage(url, timeoutMs = 12000) {
+async function fetchDocument(url, timeoutMs = 12000) {
   const hit = pageCache.get(url);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.html;
-  const res = await fetch(url, {
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit;
+  const options = {
     headers: { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml" },
     signal: AbortSignal.timeout(timeoutMs),
-    redirect: "error",
-  });
+    redirect: "manual",
+  };
+  let target = new URL(url);
+  let res = await fetch(target.href, options);
+  // LiveRC redirects the results landing page to the club archive between meetings.
+  // Keep every hop on this track and share the original timeout.
+  for (let hops = 0; [301, 302, 303, 307, 308].includes(res.status); hops++) {
+    await res.body?.cancel();
+    const location = res.headers.get("location");
+    const next = location && new URL(location, target);
+    if (!next || hops >= 3 || next.origin !== target.origin || next.username || next.password ||
+        !/^\/(results|events)\/?$/.test(target.pathname) || !/^\/(results|events)\/?$/.test(next.pathname)) {
+      throw new Error("Unexpected LiveRC redirect. Check the track's results URL.");
+    }
+    target = next;
+    res = await fetch(target.href, options);
+  }
   if (!res.ok) throw new Error(`Track timing feed responded ${res.status}`);
-  const html = await res.text();
-  pageCache.set(url, { at: Date.now(), html });
-  return html;
+  const page = { at: Date.now(), html: await res.text(), url: target.href };
+  pageCache.set(url, page);
+  return page;
+}
+
+export async function fetchPage(url, timeoutMs) {
+  return (await fetchDocument(url, timeoutMs)).html;
+}
+
+// The archive lists future registrations first. Never take the first link or
+// replay a previous meeting just because there is no live event yet.
+export function archiveEvent(html, live, now = Date.now()) {
+  const today = new Date(now).toISOString().slice(0, 10);
+  const tomorrow = new Date(now + 86400000).toISOString().slice(0, 10);
+  const candidates = new Map();
+  for (const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)) {
+    const link = row.match(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+    const date = row.match(/<span[^>]*>\s*(\d{4}-\d\d-\d\d)\b/i)?.[1];
+    if (!link || (date !== today && date !== tomorrow)) continue;
+    const params = new URLSearchParams(decodeEntities(link[1]).split("?")[1]);
+    const id = params.get("id");
+    if (params.get("p") !== "view_event" || !/^\d+$/.test(id)) continue;
+    if (live?.eventName && stripTags(link[2]).toLowerCase() !== live.eventName.trim().toLowerCase()) continue;
+    if (date === tomorrow && live && !live.eventName) continue;
+    candidates.set(id, date);
+  }
+  const day = [...candidates.values()].includes(today) ? today : tomorrow;
+  const matches = [...candidates.keys()].filter(id => candidates.get(id) === day);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export async function fetchResults(url, liveRequest) {
+  const page = await fetchDocument(url);
+  const target = new URL(page.url);
+  if (!/^\/events\/?$/.test(target.pathname)) return page;
+  const trackName = stripTags(page.html.match(/<title>([^<]*?)\s*::/i)?.[1]) || target.hostname.split(".")[0];
+  const live = await liveRequest;
+  const id = archiveEvent(page.html, live);
+  if (id) {
+    // Construct our own same-track URL from the numeric ID only.
+    const event = await fetchDocument(target.origin + "/results/?p=view_event&id=" + id);
+    if (/^\/results\/?$/.test(new URL(event.url).pathname)) return { ...event, archive: true, trackName };
+  }
+  return { html: "", url: page.url, archive: true, trackName };
 }
 
 export function decodeEntities(value) {

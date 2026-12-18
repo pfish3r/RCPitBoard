@@ -2,6 +2,12 @@ import React from "react";
 
 export default function FeedStatus({ health, compact = false }) {
   const healthy = health.state === "healthy";
+  if (!compact && health.state === "waiting") return (
+    <div role="status" className="feed-status flex shrink-0 flex-wrap items-center gap-x-3 border-b border-rd-border bg-rd-surface px-4 py-1.5 text-xs text-rd-muted sm:px-6">
+      <strong className="text-rd-bright">{health.label}</strong>
+      <span>Race timing will appear automatically.</span>
+    </div>
+  );
   if (compact) return <div role="status" title={health.age === null || health.age === undefined ? health.label : `Last received ${health.age}s ago`} className={`header-feed-status ${healthy ? "is-connected" : "is-warning"}`}>
     <span className={`h-2 w-2 shrink-0 rounded-full ${healthy ? "bg-rd-accent" : "bg-current"}`} aria-hidden="true" />
     <div><span className="block font-semibold">{healthy ? <>LiveRC <em>connected</em></> : health.label}</span>

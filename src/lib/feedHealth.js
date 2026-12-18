@@ -9,6 +9,9 @@ export function timingActivity(snapshot, previous) {
 
 export function feedHealth(snapshot, error, now) {
   if (snapshot?.board?.paused) return { state: 'paused', label: 'Board paused', estimatesAvailable: false };
+  if (!error && snapshot?.feed?.eventNotStarted) return {
+    state: 'waiting', label: 'Event not started', estimatesAvailable: false,
+  };
   const receivedAt = Date.parse(snapshot?.feed?.liveReceivedAt || snapshot?.fetchedAt);
   const age = Number.isFinite(receivedAt) ? Math.max(0, Math.floor((now - receivedAt) / 1000)) : null;
   const limit = Math.max(60, (snapshot?.track?.refreshSeconds || 20) * 3);

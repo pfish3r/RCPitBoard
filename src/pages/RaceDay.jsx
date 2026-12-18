@@ -9,7 +9,7 @@ import {
   nextRaceForDriver,
   isFinalsRound,
 } from "@/lib/raceday";
-import { DEFAULT_LIVE_URL, DEFAULT_RESULTS_URL, DEFAULT_SCROLL_SPEED } from "@/lib/trackDefaults";
+import { DEFAULT_SCROLL_SPEED } from "@/lib/trackDefaults";
 import useDisplayRotation from "@/hooks/useDisplayRotation";
 import { DEFAULT_DISPLAY, displayGrid, panelTypography, nextDisplayPanel } from "@/lib/displayLayout";
 import FeedStatus from "@/components/raceday/FeedStatus";
@@ -136,8 +136,6 @@ export default function RaceDay() {
         track={snapshot?.track}
         event={snapshot?.event}
         current={displayLive ? null : snapshot?.current}
-        liveUrl={snapshot?.track?.liveUrl || DEFAULT_LIVE_URL}
-        resultsUrl={snapshot?.track?.resultsUrl || DEFAULT_RESULTS_URL}
         showLive={showLive}
         onToggleLive={toggleLive}
         audioOn={audioOn}
@@ -200,7 +198,7 @@ export default function RaceDay() {
                   tvMode={tvMode}
                   live={snapshot?.live}
                   driverKey={driverKey}
-                  stale={!health.estimatesAvailable && !paused}
+                  stale={!health.estimatesAvailable && !paused && health.state !== "waiting"}
                   paused={paused}
                   remainingSeconds={typeof snapshot?.current?.remainingSeconds === "number" && Number.isFinite(snapshot?.timing?.at)
                     ? Math.max(0, Math.ceil((snapshot.timing.at - now) / 1000)) : null}

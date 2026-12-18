@@ -3,6 +3,7 @@ import {
   LIVE_URL,
   RESULTS_URL,
   fetchPage,
+  fetchResults,
   parseResultsIndex,
   parseHeatSheet,
   fetchLiveScoring,
@@ -90,10 +91,14 @@ export default async function (saved) {
     const liveUrl = normalizeUrl(saved?.live_url) || LIVE_URL;
     const sheetBase = resultsBaseOf(resultsUrl);
 
-    const liveRequest = fetchLiveScoring(liveUrl).catch(() => null);
+    // LiveRC can keep the previous drivers in an empty staging packet.
+    const liveRequest = fetchLiveScoring(liveUrl)
+      .then(live => live?.status === "staging" && !live.raceIndex && !live.className ? null : live)
+      .catch(() => null);
     const epdRequest = fetchEstimatedPositions(liveUrl).catch(() => null);
 
-    const indexHtml = await fetchPage(resultsUrl);
+    const results = await fetchResults(resultsUrl, liveRequest);
+    const indexHtml = results.html;
     const index = parseResultsIndex(indexHtml);
 
     const sheetTargets = index.rounds.slice(0, MAX_ROUNDS);
@@ -137,6 +142,8 @@ export default async function (saved) {
 
     const live = await liveRequest;
     const epd = await epdRequest;
+    const waiting = !live && (results.archive || rounds.length > 0) && sheetHtmls.every(Boolean)
+      && rounds.every(round => round.races.every(race => race.status === "pending"));
 
     // The live feed runs ahead of the results page. When it is racing a heat
     // we can place, trust it: that heat takes the feed's status and every
@@ -186,22 +193,22 @@ export default async function (saved) {
     const liveRace = liveForRace(live, feedRace);
     const liveClass = liveRace?.className || "";
     const raceClass = currentRace ? currentRace.className : "";
-    const epdForClass = epd && (sameClass(epd, liveClass) || sameClass(epd, raceClass)) ? rankEstimatedPositions(epd, activeRound?.label, live?.roundCode) : null;
+    const epdForClass = !waiting && epd && (sameClass(epd, liveClass) || sameClass(epd, raceClass)) ? rankEstimatedPositions(epd, activeRound?.label, live?.roundCode) : null;
 
     // Published results can arrive after the timing feed moves on to staging.
-    const finish = await latestFinish(rounds, activeRound, sheetBase, pointsId(indexHtml), live).catch(() => null);
+    const finish = waiting ? null : await latestFinish(rounds, activeRound, sheetBase, pointsId(indexHtml), live).catch(() => null);
     return Response.json({
       fetchedAt: new Date().toISOString(),
       feed: { liveConnected: Boolean(live), liveReceivedAt: live?.receivedAt || null,
-        resultsComplete: sheetHtmls.every(Boolean) },
+        eventNotStarted: Boolean(waiting), resultsComplete: sheetHtmls.every(Boolean) && (!results.archive || rounds.length > 0) },
       track: {
-        name: index.trackName || TRACK_NAME,
+        name: index.trackName || results.trackName || TRACK_NAME,
         liveUrl,
-        resultsUrl,
+        resultsUrl: results.url,
         scrollSpeed: Number(saved?.scroll_speed) || DEFAULT_SCROLL_SPEED,
         refreshSeconds: Number(saved?.refresh_seconds) || 20,
       },
-      event: { name: index.eventName, date: index.eventDate },
+      event: { name: index.eventName || live?.eventName || "", date: index.eventDate },
       rounds,
       activeRoundId: activeRound ? activeRound.id : null,
       current: {

@@ -68,6 +68,17 @@ test('settings work without credentials and preserve validation, persistence and
     await fetch(base + '/api/settings', { method: 'PUT', headers, body: JSON.stringify(settings) });
     assert.deepEqual((await (await fetch(base + '/api/settings')).json()).display, changed.display);
     assert.equal((await fetch(base + '/api/settings', { method: 'PUT', headers, body: JSON.stringify(changed) })).status, 200);
+    await fetch(base + '/api/board', { method: 'PUT', headers, body: JSON.stringify({paused: true}) });
+    const club = { ...settings, live_url: 'https://potteriesrcmcc.liverc.com/live/',
+      results_url: 'https://potteriesrcmcc.liverc.com/results/?p=view_event&id=522383' };
+    await fetch(base + '/api/settings', { method: 'PUT', headers, body: JSON.stringify(club) });
+    for (const name of ['live', 'results']) {
+      const response = await fetch(base + '/api/' + name);
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get('location'), club[name + '_url']);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+    }
+    assert.equal(calls, 1);
   } finally { await close(); await rm(directory, { recursive: true, force: true }); }
 });
 test('preserved LiveRC parsers read rounds and heat entries', () => {
